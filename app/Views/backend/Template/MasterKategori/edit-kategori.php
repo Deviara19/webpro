@@ -30,7 +30,7 @@
                             <label>Nama Kategori</label>
                             <input type="text"
                                    class="form-control"
-                                   name="nama"
+                                   name="nama_kategori"
                                    placeholder="Masukkan Kategori"
                                    value="<?= $data_kategori['nama_kategori'];?>"
                                    required="required">

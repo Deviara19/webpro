@@ -103,7 +103,7 @@
                                         </button>
                                     </a>
 
-                                    <a href="" onclick="doDelete('<?= sha1($data['id_anggota']);?>')">
+                                    <a href="#" onclick="doDelete('<?= sha1($data['id_anggota']);?>')">
                                         <button type="button" class="btn btn-sm btn-danger">
                                             Hapus
                                         </button>

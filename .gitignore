@@ -1,0 +1,19 @@
+# Composer dependencies
+/vendor/
+
+# Local environment settings
+.env
+
+# CodeIgniter 4 writable directories
+/writable/cache/*
+/writable/debugbar/*
+/writable/logs/*
+/writable/session/*
+!/writable/index.html
+!/writable/keep
+
+# Session files in public directory
+/public/ci_session/
+
+# Database dumps
+*.sql

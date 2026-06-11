@@ -91,8 +91,7 @@
                                         </button>
                                     </a>
 
-                                    <a href="#"
-                                       onclick="doDelete('<?= sha1($data['id_admin']);?>')">
+                                    <a href="#" onclick="doDelete('<?= sha1($data['id_admin']);?>')">
 
                                         <button type="button"
                                                 class="btn btn-sm btn-danger">

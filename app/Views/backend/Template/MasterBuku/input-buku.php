@@ -99,16 +99,22 @@
 
                         <div class="form-group col-md-6">
                             <label>Cover Buku</label>
-                            <input type="file" class="form-control" name="cover_buku" required="required">
-                            <small><i>Format file yang diizinkan : jpg, jpeg, png Maksimal ukuran 1 MB</i></small>
+                            <input type="file" class="form-control" name="cover_buku" id="cover_buku" accept="image/png" required="required" onchange="previewImage(this)">
+                            <small><i>Format file yang diizinkan : png Maksimal ukuran 1 MB</i></small>
+                            <div style="margin-top: 10px;">
+                                <img id="cover-preview" src="#" alt="Preview Cover" style="display: none; max-height: 400px; max-width: 100%; border: 1px solid #ddd; padding: 5px; border-radius: 4px;">
+                            </div>
                         </div>
 
                         <div style="clear:both;"></div>
 
                         <div class="form-group col-md-6">
                             <label>E-Book</label>
-                            <input type="file" class="form-control" name="e_book" required="required">
+                            <input type="file" class="form-control" name="e_book" id="e_book" accept="application/pdf" required="required" onchange="previewEbook(this)">
                             <small><i>Format file yang diizinkan : pdf Maksimal ukuran 10 MB</i></small>
+                            <div style="margin-top: 10px;">
+                                <iframe id="ebook-preview" src="" style="display: none; width: 100%; height: 600px; border: 1px solid #ddd; border-radius: 4px;"></iframe>
+                            </div>
                         </div>
 
                         <div style="clear:both;"></div>
@@ -136,3 +142,32 @@
     </div><!--/.row-->
 
 </div>
+
+<script type="text/javascript">
+function previewImage(input) {
+    const preview = document.getElementById('cover-preview');
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        }
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        preview.src = '#';
+        preview.style.display = 'none';
+    }
+}
+
+function previewEbook(input) {
+    const preview = document.getElementById('ebook-preview');
+    if (input.files && input.files[0]) {
+        const fileUrl = URL.createObjectURL(input.files[0]);
+        preview.src = fileUrl;
+        preview.style.display = 'block';
+    } else {
+        preview.src = '';
+        preview.style.display = 'none';
+    }
+}
+</script>

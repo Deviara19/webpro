@@ -6,7 +6,7 @@
 	<script src="/Assets/js/easypiechart-data.js"></script>
 	<script src="/Assets/js/bootstrap-datepicker.js"></script>
 	<script src="/Assets/js/bootstrap-table.js"></script>
-	<script src="/Assets/js/sweetalerts2.min.js"></script>
+	<script src="/Assets/js/sweetalert2.min.js"></script>
 	<script>
 		!function ($) {
 			$(document).on("click","ul.nav li.parent > a > span.icon", function(){		  
@@ -22,34 +22,34 @@
 		  if ($(window).width() <= 767) $('#sidebar-collapse').collapse('hide')
 		})
 	</script>
-	<?php if (session()->getFlashdata('success')) : ?>
+	<?php if ($success = session()->getFlashdata('success')) : ?>
 <script type="text/javascript">
     $(document).ready(function() {
-        swal("Success!", "<?php echo $_SESSION['success'] ?>", "success");
+        swal("Success!", "<?= $success ?>", "success");
     });
 </script>
 <?php endif; ?>
 
-<?php if (session()->getFlashdata('error')) : ?>
+<?php if ($error = session()->getFlashdata('error')) : ?>
 <script type="text/javascript">
     $(document).ready(function() {
-        swal("Sorry!", "<?php echo $_SESSION['error'] ?>", "error");
+        swal("Sorry!", "<?= $error ?>", "error");
     });
 </script>
 <?php endif; ?>
 
-<?php if (session()->getFlashdata('warning')) : ?>
+<?php if ($warning = session()->getFlashdata('warning')) : ?>
 <script type="text/javascript">
     $(document).ready(function() {
-        swal("Warning!", "<?php echo $_SESSION['warning'] ?>", "warning");
+        swal("Warning!", "<?= $warning ?>", "warning");
     });
 </script>
 <?php endif; ?>
 
-<?php if (session()->getFlashdata('info')) : ?>
+<?php if ($info = session()->getFlashdata('info')) : ?>
 <script type="text/javascript">
     $(document).ready(function() {
-        swal("Info!", "<?php echo $_SESSION['info'] ?>", "info");
+        swal("Info!", "<?= $info ?>", "info");
     });
 </script>
 <?php endif; ?>	

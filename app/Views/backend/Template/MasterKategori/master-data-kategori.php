@@ -72,7 +72,7 @@
                                         </button>
                                     </a>
 
-                                    <a href="/admin/hapus-data-kategori/<?= sha1($data['id_kategori']);?>M"> 
+                                    <a href="#" onclick="doDelete('<?= sha1($data['id_kategori']);?>')"> 
                                         <button type="button" class="btn btn-sm btn-danger">
                                             Hapus
                                         </button>

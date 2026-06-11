@@ -30,7 +30,7 @@
                             <label>Nama rak</label>
                             <input type="text"
                                    class="form-control"
-                                   name="nama"
+                                   name="nama_rak"
                                    placeholder="Masukkan rak"
                                    value="<?= $data_rak['nama_rak'];?>"
                                    required="required">

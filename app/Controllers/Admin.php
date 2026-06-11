@@ -43,11 +43,7 @@ class Admin extends BaseController
 
     if($cekUsername == 0){
         session()->setFlashdata('error','Username Tidak Ditemukan!');
-        ?>
-        <script>
-            history.go(-1);
-        </script>
-        <?php
+        return redirect()->to(base_url('admin/login-admin'));
     } else {
         $dataUser = $modelAdmin->getDataAdmin([
             'username_admin' => $username,
@@ -60,11 +56,7 @@ class Admin extends BaseController
 
         if(!$verifikasiPassword){
             session()->setFlashdata('error','Password Tidak Sesuai!');
-            ?>
-            <script>
-                history.go(-1);
-            </script>
-            <?php
+            return redirect()->to(base_url('admin/login-admin'));
         } else {
             $dataSession = [
                 'ses_id'   => $dataUser['id_admin'],
@@ -194,6 +186,99 @@ public function master_data_admin(){
         echo view('backend/Template/footer', $data);
     }
 }
+
+public function edit_data_admin($idEdit)
+{
+    if(session()->get('ses_id')=="" or session()->get('ses_user')=="" or session()->get('ses_level')==""){
+        session()->setFlashdata('error','Silakan login terlebih dahulu!');
+        return redirect()->to(base_url('admin/login-admin'));
+    }
+    else{
+        $modelAdmin = new M_Admin;
+
+        $dataAdmin = $modelAdmin->getDataAdmin([
+            'sha1(id_admin)' => $idEdit
+        ])->getRowArray();
+
+        session()->set(['idUpdateAdmin' => $dataAdmin['id_admin']]);
+
+        $uri = service('uri');
+        $page = $uri->getSegment(2);
+
+        $data['page'] = $page;
+        $data['web_title'] = "Edit Data Admin";
+        $data['data_admin'] = $dataAdmin;
+
+        echo view('backend/Template/header', $data);
+        echo view('backend/Template/sidebar', $data);
+        echo view('backend/Template/MasterAdmin/edit-admin', $data);
+        echo view('backend/Template/footer', $data);
+    }
+}
+
+public function update_data_admin()
+{
+    $modelAdmin = new M_Admin;
+    $idUpdate = session()->get('idUpdateAdmin');
+
+    $nama = $this->request->getPost('nama');
+    $username = $this->request->getPost('username');
+    $level = $this->request->getPost('level');
+    $password = $this->request->getPost('password');
+
+    if($nama=="" or $username=="" or $level==""){
+        session()->setFlashdata('error','Isian tidak boleh kosong!!');
+        return redirect()->to(base_url('admin/master-data-admin'));
+    }
+    else{
+        // Cek apakah username sudah digunakan oleh user lain
+        $cekUname = $modelAdmin->getDataAdmin([
+            'username_admin' => $username,
+            'id_admin !=' => $idUpdate
+        ])->getNumRows();
+
+        if($cekUname > 0){
+            session()->setFlashdata('error', 'Username sudah digunakan!!');
+            return redirect()->to(base_url('admin/master-data-admin'));
+        }
+        else{
+            $dataUpdate = [
+                'nama_admin'     => $nama,
+                'username_admin' => $username,
+                'akses_level'    => $level,
+                'updated_at'     => date("Y-m-d H:i:s")
+            ];
+
+            if($password != ""){
+                $dataUpdate['password_admin'] = password_hash($password, PASSWORD_DEFAULT);
+            }
+
+            $whereUpdate = ['id_admin' => $idUpdate];
+            $modelAdmin->updateDataAdmin($dataUpdate, $whereUpdate);
+
+            session()->remove('idUpdateAdmin');
+            session()->setFlashdata('success', 'Data Admin Berhasil Diperbaharui!');
+            return redirect()->to(base_url('admin/master-data-admin'));
+        }
+    }
+}
+
+public function hapus_data_admin($idHapus)
+{
+    $modelAdmin = new M_Admin;
+
+    $dataUpdate = [
+        'is_delete_admin' => '1',
+        'updated_at' => date("Y-m-d H:i:s")
+    ];
+
+    $whereUpdate = ['sha1(id_admin)' => $idHapus];
+    $modelAdmin->updateDataAdmin($dataUpdate, $whereUpdate);
+
+    session()->setFlashdata('success', 'Data Admin Berhasil Dihapus!');
+    return redirect()->to(base_url('admin/master-data-admin'));
+}
+
 public function master_data_anggota()
     {
         if(session()->get('ses_id')=="" or session()->get('ses_user')=="" or session()->get('ses_level')==""){
@@ -527,7 +612,7 @@ public function edit_data_rak()
         $data['data_rak'] = $dataRak;
         echo view('backend/Template/header', $data);
         echo view('backend/Template/sidebar', $data);
-        echo view('backend/MasterRak/edit-rak', $data);
+        echo view('backend/Template/MasterRak/edit-rak', $data);
         echo view('backend/Template/footer', $data);
     }
 }
@@ -613,7 +698,6 @@ public function hapus_data_rak()
         return redirect()->to(base_url('admin/master-data-kategori'));
     }
 
-    // 4. Halaman Edit
     public function edit_data_kategori($id_sha1)
     {
         $modelKategori = new M_Kategori;
@@ -658,7 +742,7 @@ public function hapus_data_rak()
         session()->setFlashdata('success', 'Data Kategori Berhasil Dihapus!');
         return redirect()->to(base_url('admin/master-data-kategori'));
     }
-    // Awal Modul Buku
+   
     public function master_buku()
     {
         $modelBuku = new M_Buku;
@@ -790,6 +874,138 @@ public function simpan_buku()
     </script>
     <?php
 }
+public function edit_buku($idEdit)
+{
+    if(session()->get('ses_id')=="" or session()->get('ses_user')=="" or session()->get('ses_level')==""){
+        session()->setFlashdata('error','Silakan login terlebih dahulu!');
+        return redirect()->to(base_url('admin/login-admin'));
+    }
+    else{
+        $modelBuku = new M_Buku;
+        $modelKategori = new M_Kategori;
+        $modelRak = new M_Rak;
+
+        $dataBuku = $modelBuku->getDataBuku([
+            'sha1(id_buku)' => $idEdit
+        ])->getRowArray();
+
+        if (!$dataBuku) {
+            session()->setFlashdata('error', 'Data Buku tidak ditemukan!');
+            return redirect()->to(base_url('admin/master-buku'));
+        }
+
+        session()->set(['idUpdateBuku' => $dataBuku['id_buku']]);
+
+        $uri = service('uri');
+        $page = $uri->getSegment(2);
+
+        $data['page'] = $page;
+        $data['web_title'] = "Edit Data Buku";
+        $data['data_buku'] = $dataBuku;
+
+        $data['data_kategori'] = $modelKategori->getDataKategori([
+            'is_delete_kategori' => '0'
+        ])->getResultArray();
+        $data['kategori'] = $data['data_kategori'];
+
+        $data['data_rak'] = $modelRak->getDataRak([
+            'is_delete_rak' => '0'
+        ])->getResultArray();
+        $data['rak'] = $data['data_rak'];
+
+        echo view('backend/Template/header', $data);
+        echo view('backend/Template/sidebar', $data);
+        echo view('backend/Template/MasterBuku/edit-buku', $data);
+        echo view('backend/Template/footer', $data);
+    }
+}
+
+public function update_buku()
+{
+    if(session()->get('ses_id')=="" or session()->get('ses_user')=="" or session()->get('ses_level')==""){
+        session()->setFlashdata('error','Silakan login terlebih dahulu!');
+        return redirect()->to(base_url('admin/login-admin'));
+    }
+
+    $modelBuku = new M_Buku;
+    $idUpdate = session()->get('idUpdateBuku');
+
+    $dataBuku = $modelBuku->getDataBuku(['id_buku' => $idUpdate])->getRowArray();
+    if (!$dataBuku) {
+        session()->setFlashdata('error', 'Data Buku tidak ditemukan!');
+        return redirect()->to(base_url('admin/master-buku'));
+    }
+
+    $judulBuku = $this->request->getPost('judul_buku');
+    $pengarang = $this->request->getPost('pengarang');
+    $penerbit = $this->request->getPost('penerbit');
+    $tahun = $this->request->getPost('tahun');
+    $jumlahEksemplar = $this->request->getPost('jumlah_eksemplar');
+    $kategoriBuku = $this->request->getPost('kategori_buku') ?? $this->request->getPost('id_kategori');
+    $keterangan = $this->request->getPost('keterangan');
+    $rak = $this->request->getPost('rak') ?? $this->request->getPost('id_rak');
+
+    $dataUpdate = [
+        'judul_buku' => ucwords($judulBuku),
+        'pengarang' => ucwords($pengarang),
+        'penerbit' => ucwords($penerbit),
+        'tahun' => $tahun,
+        'jumlah_eksemplar' => $jumlahEksemplar,
+        'id_kategori' => $kategoriBuku,
+        'keterangan' => $keterangan,
+        'id_rak' => $rak,
+        'updated_at' => date('Y-m-d H:i:s')
+    ];
+
+    
+    $coverBuku = $this->request->getFile('cover_buku');
+    if ($coverBuku && $coverBuku->isValid() && !$coverBuku->hasMoved()) {
+        if(!$this->validate([
+            'cover_buku' => 'uploaded[cover_buku]|max_size[cover_buku,1024]|ext_in[cover_buku,jpg,jpeg,png]',
+        ])){
+            session()->setFlashdata('error', 'Format file yang diizinkan : jpg, jpeg, png dengan maksimal ukuran 1 MB');
+            return redirect()->to(base_url('admin/master-buku'));
+        }
+
+        if (file_exists('Assets/CoverBuku/' . $dataBuku['cover_buku'])) {
+            unlink('Assets/CoverBuku/' . $dataBuku['cover_buku']);
+        }
+
+        $ext1 = $coverBuku->getClientExtension();
+        $namaFile1 = "Cover-Buku-".date("ymdHis").".".$ext1;
+        $coverBuku->move('Assets/CoverBuku', $namaFile1);
+        $dataUpdate['cover_buku'] = $namaFile1;
+    }
+
+    
+    $eBook = $this->request->getFile('e_book');
+    if ($eBook && $eBook->isValid() && !$eBook->hasMoved()) {
+        if(!$this->validate([
+            'e_book' => 'uploaded[e_book]|max_size[e_book,10240]|ext_in[e_book,pdf]',
+        ])){
+            session()->setFlashdata('error', 'Format file yang diizinkan : pdf dengan maksimal ukuran 10 MB');
+            return redirect()->to(base_url('admin/master-buku'));
+        }
+
+        
+        if (file_exists('Assets/E-Book/' . $dataBuku['e_book'])) {
+            unlink('Assets/E-Book/' . $dataBuku['e_book']);
+        }
+
+        $ext2 = $eBook->getClientExtension();
+        $namaFile2 = "E-Book-".date("ymdHis").".".$ext2;
+        $eBook->move('Assets/E-Book', $namaFile2);
+        $dataUpdate['e_book'] = $namaFile2;
+    }
+
+    $whereUpdate = ['id_buku' => $idUpdate];
+    $modelBuku->updateDataBuku($dataUpdate, $whereUpdate);
+
+    session()->remove('idUpdateBuku');
+    session()->setFlashdata('success', 'Data Buku Berhasil Diperbaharui!');
+    return redirect()->to(base_url('admin/master-buku'));
+}
+
 public function hapus_buku()
 {
     $modelBuku = new M_Buku;
@@ -797,17 +1013,24 @@ public function hapus_buku()
     $uri = service('uri');
     $idHapus = $uri->getSegment(3);
 
-    $dataHapus = $modelBuku->getDataBuku(['id_buku' => $idHapus])->getRowArray();
+    $dataHapus = $modelBuku->getDataBuku(['sha1(id_buku)' => $idHapus])->getRowArray();
 
-    unlink('Assets/Cover buku/' . $dataHapus['cover_buku']); // hapus file yang lama
-    unlink('Assets/E-book/' . $dataHapus['e_book']); // hapus file yang lama
+    if ($dataHapus) {
+        if (file_exists('Assets/CoverBuku/' . $dataHapus['cover_buku'])) {
+            unlink('Assets/CoverBuku/' . $dataHapus['cover_buku']); 
+        }
+        if (file_exists('Assets/E-Book/' . $dataHapus['e_book'])) {
+            unlink('Assets/E-Book/' . $dataHapus['e_book']); // 
+        }
+        $modelBuku->hapusDataBuku(['sha1(id_buku)' => $idHapus]);
+        session()->setFlashdata('success', 'Data Buku Berhasil Dihapus!');
+    } else {
+        session()->setFlashdata('error', 'Data Buku tidak ditemukan!');
+    }
 
-    $modelBuku->hapusDataBuku(['id_buku' => $idHapus]);
-
-    session()->setFlashdata('success', 'Data Buku Berhasil Dihapus!');
     ?>
     <script>
-        document.location = "<?= base_url('admin/master_buku'); ?>";
+        document.location = "<?= base_url('admin/master-buku'); ?>";
     </script>
     <?php
 }

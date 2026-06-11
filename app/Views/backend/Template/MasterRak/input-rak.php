@@ -30,7 +30,7 @@
                             <label>Nama Rak</label>
                             <input type="text"
                                    class="form-control"
-                                   name="nama"
+                                   name="nama_rak"
                                    placeholder="Masukkan Rak"
                                    required="required">
                         </div>

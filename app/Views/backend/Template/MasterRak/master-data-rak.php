@@ -72,7 +72,7 @@
                                         </button>
                                     </a>
 
-                                   <a href="<?= base_url('admin/hapus-data-rak/'.$data['id_rak']); ?>" 
+                                   <a href="#" onclick="doDelete('<?= sha1($data['id_rak']);?>')"> 
                                     <button type="button" class="btn btn-sm btn-danger">
                                         Hapus 
                                     </button>
